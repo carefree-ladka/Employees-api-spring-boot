@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.example.employees.dto.EmployeeDTO;
 import com.example.employees.entity.Employee;
+import com.example.employees.exception.DuplicateEmailException;
+import com.example.employees.exception.ResourceNotFoundException;
 import com.example.employees.mapper.EmployeeMapper;
 import com.example.employees.repository.EmployeeRepository;
 
@@ -30,32 +32,37 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeDTO getEmployeeById(Long id) {
         Employee employee = employeeRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "id", id));
 
         return employeeMapper.toDTO(employee);
     }
 
     @Override
     public EmployeeDTO createEmployee(EmployeeDTO employeeDTO) {
+        if (employeeRepository.findByEmail(employeeDTO.getEmail()).isPresent()) {
+            throw new DuplicateEmailException(employeeDTO.getEmail());
+        }
+
         Employee employee = employeeMapper.toEntity(employeeDTO);
         return employeeMapper.toDTO(employeeRepository.save(employee));
     }
 
     @Override
     public EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO) {
-        Employee employee = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException(
-                "Employee not found"));
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "id", id));
 
-        employee.setName(employee.getName());
-        employee.setAge(employee.getAge());
-        employee.setEmail(employee.getEmail());
-        employee.setSalary(employee.getSalary());
+        // MapStruct will update all fields from DTO to entity
+        employeeMapper.updateEmployeeFromDTO(employeeDTO, employee);
 
         return employeeMapper.toDTO(employeeRepository.save(employee));
     }
 
     @Override
     public void deleteEmployeeById(Long id) {
+        if (!employeeRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Employee", "id", id);
+        }
         employeeRepository.deleteById(id);
     }
 }

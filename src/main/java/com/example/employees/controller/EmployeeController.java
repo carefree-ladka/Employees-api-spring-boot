@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.employees.dto.ApiResponseDTO;
 import com.example.employees.dto.EmployeeDTO;
 import com.example.employees.service.EmployeeService;
 
@@ -25,30 +26,38 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    // Fetch all employees
     @GetMapping
     public ResponseEntity<List<EmployeeDTO>> getAllEmployees() {
         return ResponseEntity.ok(employeeService.getAllEmployees());
     }
 
+    // Fetch employee by ID
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable Long id) {
         return ResponseEntity.ok(employeeService.getEmployeeById(id));
     }
 
+    // Create employee with validation
     @PostMapping
-    public ResponseEntity<EmployeeDTO> createEmployee(@Valid @RequestBody EmployeeDTO employeeDTO) {
-        return ResponseEntity.ok(employeeService.createEmployee(employeeDTO));
+    public ResponseEntity<ApiResponseDTO> createEmployee(@Valid @RequestBody EmployeeDTO employeeDTO) {
+        EmployeeDTO created = employeeService.createEmployee(employeeDTO);
+        return ResponseEntity.ok(new ApiResponseDTO(created.getId(), "Employee created successfully"));
     }
 
+    // Update employee with validation
     @PutMapping("/{id}")
-    public ResponseEntity<EmployeeDTO> updateEmployee(@PathVariable Long id,
+    public ResponseEntity<ApiResponseDTO> updateEmployee(
+            @PathVariable Long id,
             @Valid @RequestBody EmployeeDTO employeeDTO) {
-        return ResponseEntity.ok(employeeService.updateEmployee(id, employeeDTO));
+        EmployeeDTO updated = employeeService.updateEmployee(id, employeeDTO);
+        return ResponseEntity.ok(new ApiResponseDTO(updated.getId(), "Employee updated successfully"));
     }
 
+    // Delete employee
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+    public ResponseEntity<ApiResponseDTO> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployeeById(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(new ApiResponseDTO(id, "Employee deleted successfully"));
     }
 }
