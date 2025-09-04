@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS employees;
+
+CREATE TABLE employees (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    salary DECIMAL(10,2),
+    age INT
+);
