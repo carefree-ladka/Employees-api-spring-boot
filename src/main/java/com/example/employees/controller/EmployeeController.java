@@ -2,6 +2,7 @@ package com.example.employees.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.employees.dto.ApiResponseDTO;
@@ -59,5 +61,17 @@ public class EmployeeController {
     public ResponseEntity<ApiResponseDTO> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployeeById(id);
         return ResponseEntity.ok(new ApiResponseDTO(id, "Employee deleted successfully"));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<EmployeeDTO>> searchEmployees(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        Page<EmployeeDTO> result = employeeService.searchEmployees(search, page, size, sortBy, direction);
+        return ResponseEntity.ok(result);
     }
 }

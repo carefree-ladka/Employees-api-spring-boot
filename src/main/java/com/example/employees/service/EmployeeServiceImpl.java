@@ -2,6 +2,10 @@ package com.example.employees.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.example.employees.dto.EmployeeDTO;
@@ -64,5 +68,20 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new ResourceNotFoundException("Employee", "id", id);
         }
         employeeRepository.deleteById(id);
+    }
+
+    @Override
+    public Page<EmployeeDTO> searchEmployees(String search, int page, int size, String sortBy, String direction) {
+        Sort sort = direction.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<Employee> employeePage;
+        if (search == null || search.isBlank()) {
+            employeePage = employeeRepository.findAll(pageable);
+        } else {
+            employeePage = employeeRepository.findByNameContainingIgnoreCase(search, pageable);
+        }
+
+        return employeePage.map(employeeMapper::toDTO);
     }
 }
